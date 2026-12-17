@@ -34,7 +34,7 @@ class Test(unittest.TestCase):
     def test_dewpoint(self):
         t = [293.15, 293.15, 300]
         rh = [1, 0.8, 1]
-        td = [293.15, 289.783630, 300]
+        td = [293.15, 289.595414, 300]
         for i in range(len(t)):
             self.assertAlmostEqual(gridpp.dewpoint(t[i], rh[i]), td[i], 4)
 
@@ -52,7 +52,7 @@ class Test(unittest.TestCase):
         t = [270, 300, 270, 240]
         p = [100000, 101000, 100000, 50000]
         rh = [0.8, 0.7, 1, 0.9]
-        ans = [269.02487,296.13763,269.92218,239.83798]
+        ans = [269.11150,295.93457,270.0,239.90495]
         for i in range(len(t)):
             self.assertAlmostEqual(gridpp.wetbulb(t[i], p[i], rh[i]), ans[i], 4)
         np.testing.assert_almost_equal(gridpp.wetbulb(t, p, rh), ans, 4)

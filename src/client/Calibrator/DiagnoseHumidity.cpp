@@ -115,8 +115,9 @@ float CalibratorDiagnoseHumidity::computeDewpoint(float iTemperature, float iRel
    if(Util::isValid(iTemperature) && Util::isValid(iRelativeHumidity)) {
       // Taken from https://github.com/metno/wdb2ts
       float tempC = iTemperature - 273.15;
-      float e = (iRelativeHumidity)*0.611*exp( (17.63 * tempC) / (tempC + 243.04) );
-      float tdC = (116.9 + 243.04 * log( e ))/(16.78-log( e ));
+      // Exact inverse of the Alduchov-Eskridge Magnus form above
+      float L = log( iRelativeHumidity ) + (17.63 * tempC) / (tempC + 243.04);
+      float tdC = (243.04 * L)/(17.63 - L);
       float td = tdC + 273.15;
       return (td<=iTemperature ? td : iTemperature);
       // Taken from https://github.com/WFRT/comps
@@ -184,7 +185,8 @@ float CalibratorDiagnoseHumidity::computeWetbulb(float iTemperature, float iPres
       return Util::MV;
    if(Util::isValid(temperatureC) && Util::isValid(iPressure) && Util::isValid(iRelativeHumidity)) {
       float e  = (iRelativeHumidity)*0.611*exp((17.63*temperatureC)/(temperatureC+243.04));
-      float Td = (116.9 + 243.04*log(e))/(16.78-log(e));
+      float L  = log( iRelativeHumidity ) + (17.63*temperatureC)/(temperatureC+243.04);
+      float Td = (243.04*L)/(17.63-L);
       float gamma = 0.00066 * iPressure/1000;
       float delta = (4098*e)/pow(Td+243.04,2);
       if(gamma + delta == 0)

@@ -6,8 +6,11 @@ float gridpp::dewpoint(float temperature, float relative_humidity) {
     if(gridpp::is_valid(temperature) && gridpp::is_valid(relative_humidity)) {
         // Taken from https://github.com/metno/wdb2ts
         float tempC = temperature - 273.15;
-        float e = (relative_humidity)*0.611*exp( (17.63 * tempC) / (tempC + 243.04) );
-        float tdC = (116.9 + 243.04 * log( e ))/(16.78-log( e ));
+        // Exact inverse of the Alduchov-Eskridge Magnus form above:
+        // e = rh*0.611*exp(17.63*T/(T+243.04))  =>  Td = 243.04*L/(17.63-L)
+        // with L = log(rh) + 17.63*T/(T+243.04)
+        float L = log( relative_humidity ) + (17.63 * tempC) / (tempC + 243.04);
+        float tdC = (243.04 * L)/(17.63 - L);
         float td = tdC + 273.15;
         return (td<=temperature ? td : temperature);
         // Taken from https://github.com/WFRT/comps
@@ -94,7 +97,8 @@ float gridpp::wetbulb(float temperature, float pressure, float relative_humidity
       return gridpp::MV;
    if(gridpp::is_valid(temperatureC) && gridpp::is_valid(pressure) && gridpp::is_valid(relative_humidity)) {
       float e  = (relative_humidity)*0.611*exp((17.63*temperatureC)/(temperatureC+243.04));
-      float Td = (116.9 + 243.04*log(e))/(16.78-log(e));
+      float L  = log( relative_humidity ) + (17.63*temperatureC)/(temperatureC+243.04);
+      float Td = (243.04*L)/(17.63-L);
       float gamma = 0.00066 * pressure/1000;
       float delta = (4098*e)/pow(Td+243.04,2);
       if(gamma + delta == 0)
